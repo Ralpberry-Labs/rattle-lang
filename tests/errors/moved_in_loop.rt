@@ -1,0 +1,8 @@
+fn eat(v: Vec<i64>) {}
+fn main() {
+    let v = vec![1];
+    for i in 0..3 {
+        eat(v);
+    }
+}
+// error: moved inside a loop

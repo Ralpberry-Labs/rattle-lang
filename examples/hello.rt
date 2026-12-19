@@ -1,0 +1,81 @@
+// Rattle: structs, enums, match, Vec, loops.
+
+struct Vec2 {
+    x: f64,
+    y: f64,
+}
+
+impl Vec2 {
+    fn new(x: f64, y: f64) -> Vec2 {
+        Vec2 { x, y }
+    }
+
+    fn len(&self) -> f64 {
+        (self.x * self.x + self.y * self.y).sqrt()
+    }
+
+    fn scale(&mut self, k: f64) {
+        self.x *= k;
+        self.y *= k;
+    }
+}
+
+enum Shape {
+    Circle(f64),
+    Rect(f64, f64),
+    Dot,
+}
+
+fn area(s: Shape) -> f64 {
+    match s {
+        Shape::Circle(r) => 3.14159 * r * r,
+        Shape::Rect(w, h) => w * h,
+        Shape::Dot => 0.0,
+    }
+}
+
+fn fib(n: i64) -> i64 {
+    if n < 2 { n } else { fib(n - 1) + fib(n - 2) }
+}
+
+fn main() {
+    println!("Hello from Rattle!");
+
+    let mut v = Vec2::new(3.0, 4.0);
+    println!("len = {}", v.len());
+    v.scale(2.0);
+    println!("scaled = ({}, {})", v.x, v.y);
+
+    let shapes = vec![Shape::Circle(1.0), Shape::Rect(2.0, 3.5), Shape::Dot];
+    let mut total = 0.0;
+    for s in &shapes {
+        total += area(s);
+    }
+    println!("total area = {:.3}", total);
+
+    let mut squares: Vec<i64> = Vec::new();
+    for i in 0..10 {
+        squares.push(i * i);
+    }
+    let mut sum = 0;
+    for x in squares.iter() {
+        sum += x;
+    }
+    println!("sum of squares = {}, len = {}", sum, squares.len());
+    println!("fib(30) = {}", fib(30));
+
+    let grade = match sum / 100 {
+        0 => "low",
+        1..=3 => "mid",
+        _ => "high",
+    };
+    println!("grade: {}", grade);
+
+    let mut n = 27;
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    println!("collatz(27) takes {} steps", steps);
+}

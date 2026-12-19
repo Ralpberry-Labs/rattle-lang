@@ -1,0 +1,130 @@
+// Feature combinations that stress code generation.
+enum Kind {
+    Leaf(i64),
+    Pair(i64, i64),
+    Empty,
+}
+
+struct Inventory {
+    names: Vec<str>,
+    counts: Vec<i64>,
+    kind: Kind,
+}
+
+impl Inventory {
+    fn new() -> Inventory {
+        Inventory { names: Vec::new(), counts: Vec::new(), kind: Kind::Empty }
+    }
+    fn add(&mut self, name: str, n: i64) {
+        for i in 0..self.names.len() {
+            if self.names[i] == name {
+                self.counts[i] += n;
+                return;
+            }
+        }
+        self.names.push(name);
+        self.counts.push(n);
+    }
+    fn total(&self) -> i64 {
+        let mut t = 0;
+        for c in &self.counts {
+            t += c;
+        }
+        t
+    }
+}
+
+struct P {
+    x: i64,
+    y: i64,
+}
+
+fn weight(k: Kind) -> i64 {
+    match k {
+        Kind::Leaf(v) => v,
+        Kind::Pair(a, b) => a * b,
+        Kind::Empty => 0,
+    }
+}
+
+fn find_first_negative(v: &Vec<i64>) -> i64 {
+    let mut i = 0;
+    loop {
+        if i == v.len() {
+            break;
+        }
+        match v[i] {
+            x if x < 0 => return i,
+            _ => {}
+        }
+        i += 1;
+    }
+    -1
+}
+
+fn fill(v: &mut Vec<i64>, depth: i64) {
+    if depth == 0 {
+        return;
+    }
+    v.push(depth);
+    fill(v, depth - 1);
+}
+
+fn main() {
+    let mut inv = Inventory::new();
+    inv.add("apple", 3);
+    inv.add("pear", 2);
+    inv.add("apple", 4);
+    inv.kind = Kind::Pair(6, 7);
+    println!("{} {} {} {}", inv.names.len(), inv.counts[0], inv.total(), weight(inv.kind));
+
+    println!("{}", weight(if inv.total() > 5 { Kind::Leaf(5) } else { Kind::Empty }));
+    let label = match inv.kind {
+        Kind::Pair(a, _) if a > 5 => "big pair",
+        Kind::Pair(..) => "pair",
+        _ => "other",
+    };
+    println!("{}", label);
+
+    let mut pts: Vec<P> = Vec::new();
+    for i in 0..4 {
+        pts.push(P { x: i, y: i * i });
+    }
+    pts[2].x += 100;
+    let mut sx = 0;
+    for i in 0..pts.len() {
+        sx += pts[i].x + pts[i].y;
+    }
+    println!("{}", sx);
+
+    println!("{} {}", find_first_negative(&vec![3, 1, -4, 1]), find_first_negative(&vec![1]));
+
+    let mut v: Vec<i64> = Vec::new();
+    fill(&mut v, 5);
+    println!("{} {} {}", v.len(), v[0], v[4]);
+
+    let big: u64 = 18446744073709551615;
+    println!("{} {}", big, big / 3);
+    let f: f32 = 1.0 / 3.0;
+    println!("{}", f);
+    let nested = {
+        let a = if v.len() > 3 { 10 } else { 20 };
+        match a {
+            10 => a + 1,
+            _ => a,
+        }
+    };
+    println!("{}", nested);
+    let s = "zeta";
+    println!("{}", s == "zeta" && s.len() == 4);
+}
+// expect: 2 7 9 42
+// expect: 5
+// expect: big pair
+// expect: 120
+// expect: 2 -1
+// expect: 5 5 1
+// expect: 18446744073709551615 6148914691236517205
+// expect: 0.33333334
+// expect: 11
+// expect: true

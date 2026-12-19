@@ -1,0 +1,21 @@
+[package]
+name = "rattle"
+version = "0.1.0"
+edition = "2021"
+description = "Rattle: a Rust-like programming language optimised for speed"
+license = "MIT"
+repository = "https://github.com/Ralpberry-Labs/rattle-lang"
+readme = "README.md"
+keywords = ["compiler", "language", "programming-language"]
+categories = ["compilers"]
+
+[[bin]]
+name = "rattle"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

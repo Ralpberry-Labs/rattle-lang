@@ -1,0 +1,86 @@
+// Conway's Game of Life on a wrapping 32x16 board, printed as text.
+const W: i64 = 32;
+const H: i64 = 16;
+
+struct Board {
+    cells: Vec<bool>,
+}
+
+impl Board {
+    fn new() -> Board {
+        Board { cells: vec![false; W * H] }
+    }
+
+    fn get(&self, x: i64, y: i64) -> bool {
+        let xx = (x + W) % W;
+        let yy = (y + H) % H;
+        self.cells[yy * W + xx]
+    }
+
+    fn set(&mut self, x: i64, y: i64) {
+        self.cells[y * W + x] = true;
+    }
+
+    fn neighbours(&self, x: i64, y: i64) -> i64 {
+        let mut n = 0;
+        for dy in -1..=1 {
+            for dx in -1..=1 {
+                if (dx != 0 || dy != 0) && self.get(x + dx, y + dy) {
+                    n += 1;
+                }
+            }
+        }
+        n
+    }
+
+    fn step(&self) -> Board {
+        let mut next = Board::new();
+        for y in 0..H {
+            for x in 0..W {
+                let n = self.neighbours(x, y);
+                let alive = self.get(x, y);
+                if n == 3 || (alive && n == 2) {
+                    next.set(x, y);
+                }
+            }
+        }
+        next
+    }
+
+    fn show(&self) {
+        for y in 0..H {
+            for x in 0..W {
+                print!("{}", if self.get(x, y) { "#" } else { "." });
+            }
+            println!();
+        }
+    }
+
+    fn population(&self) -> i64 {
+        let mut n = 0;
+        for c in &self.cells {
+            if c {
+                n += 1;
+            }
+        }
+        n
+    }
+}
+
+fn main() {
+    let mut b = Board::new();
+    // a glider and a blinker
+    b.set(1, 0);
+    b.set(2, 1);
+    b.set(0, 2);
+    b.set(1, 2);
+    b.set(2, 2);
+    b.set(20, 8);
+    b.set(21, 8);
+    b.set(22, 8);
+    for _ in 0..30 {
+        b = b.step();
+    }
+    b.show();
+    println!("population after 30 generations: {}", b.population());
+}

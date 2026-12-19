@@ -1,0 +1,71 @@
+// Structs, methods with self / &self / &mut self, nested structs, references.
+struct Point {
+    x: i64,
+    y: i64,
+}
+
+struct Rect {
+    min: Point,
+    max: Point,
+}
+
+impl Point {
+    fn origin() -> Self {
+        Self { x: 0, y: 0 }
+    }
+    fn add(self, o: Point) -> Point {
+        Point { x: self.x + o.x, y: self.y + o.y }
+    }
+    fn shift(&mut self, dx: i64) {
+        self.x += dx;
+    }
+    fn manhattan(&self) -> i64 {
+        self.x.abs() + self.y.abs()
+    }
+}
+
+impl Rect {
+    fn area(&self) -> i64 {
+        (self.max.x - self.min.x) * (self.max.y - self.min.y)
+    }
+    fn grow(&mut self, d: i64) {
+        self.min.x -= d;
+        self.min.y -= d;
+        self.max.shift(d);
+        self.max.y += d;
+    }
+}
+
+fn bump(p: &mut Point) {
+    p.y += 100;
+}
+
+fn sum_x(r: &Rect) -> i64 {
+    r.min.x + r.max.x
+}
+
+fn main() {
+    let mut p = Point::origin().add(Point { x: 3, y: -4 });
+    println!("{} {} {}", p.x, p.y, p.manhattan());
+    bump(&mut p);
+    println!("{}", p.y);
+    let r = &mut p;
+    r.shift(10);
+    (*r).y = 1;
+    println!("{} {}", p.x, p.y);
+
+    let mut rect = Rect { min: Point { x: 0, y: 0 }, max: Point { x: 2, y: 3 } };
+    println!("area {}", rect.area());
+    rect.grow(1);
+    println!("area {} sum_x {}", rect.area(), sum_x(&rect));
+
+    let copy = rect.min; // plain-data structs are Copy
+    rect.min.x = 99;
+    println!("{} {}", copy.x, rect.min.x);
+}
+// expect: 3 -4 7
+// expect: 96
+// expect: 13 1
+// expect: area 6
+// expect: area 20 sum_x 2
+// expect: -1 99

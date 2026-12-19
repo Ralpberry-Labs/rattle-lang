@@ -1,0 +1,19 @@
+// consts, array lengths from consts, shadowing, black_box.
+const N: i64 = 16;
+const HALF: i64 = N / 2;
+const SCALE: f64 = 1.5;
+const NAME: str = "rattle";
+
+fn main() {
+    let mut table = [0i64; N];
+    for i in 0..N {
+        table[i] = i * HALF;
+    }
+    println!("{} {}", table[15], table.len());
+    let x = 5;
+    let x = x * 2;
+    let x = black_box(x) + 1;
+    println!("{} {} {}", x, SCALE * 2.0, NAME);
+}
+// expect: 120 16
+// expect: 11 3 rattle

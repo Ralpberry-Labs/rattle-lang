@@ -1,0 +1,16 @@
+// Bounds checks the compiler can prove are safe are removed; the rest stay.
+fn main() {
+    let mut a = [0i64; 8];
+    for i in 0..8 {
+        a[i] = i * 10;       // proven in range: no check emitted
+    }
+    for i in 2..=7 {
+        a[i - 2] += a[i];    // proven: i - 2 is 0..=5
+    }
+    println!("{} {}", a[0], a[5]);
+    for i in 0..=8 {
+        a[i] += 1;           // i can be 8: check stays, and fires
+    }
+}
+// expect: 20 120
+// expect-panic: index out of bounds: the len is 8 but the index is 8

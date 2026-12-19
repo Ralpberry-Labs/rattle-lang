@@ -1,0 +1,81 @@
+// Enums with payloads, exhaustive match, methods on enums, enums in Vecs.
+enum Op {
+    Push(i64),
+    Add,
+    Mul,
+    Neg,
+    Dup,
+}
+
+enum Token {
+    Num(f64),
+    Plus,
+    Times,
+}
+
+impl Op {
+    fn name(&self) -> str {
+        match self {
+            Op::Push(_) => "push",
+            Op::Add => "add",
+            Op::Mul => "mul",
+            Op::Neg => "neg",
+            Op::Dup => "dup",
+        }
+    }
+}
+
+fn run(prog: &Vec<Op>) -> i64 {
+    let mut stack: Vec<i64> = Vec::with_capacity(16);
+    for op in prog {
+        match op {
+            Op::Push(v) => stack.push(v),
+            Op::Add => {
+                let b = stack.pop();
+                let a = stack.pop();
+                stack.push(a + b);
+            }
+            Op::Mul => {
+                let b = stack.pop();
+                let a = stack.pop();
+                stack.push(a * b);
+            }
+            Op::Neg => {
+                let a = stack.pop();
+                stack.push(-a);
+            }
+            Op::Dup => {
+                let a = stack.last();
+                stack.push(a);
+            }
+        }
+    }
+    stack.pop()
+}
+
+fn eval(t: Token) -> f64 {
+    match t {
+        Num(x) => x,
+        Plus | Times => 0.0,
+    }
+}
+
+fn main() {
+    let prog = vec![Op::Push(6), Op::Dup, Op::Mul, Op::Push(6), Op::Add, Op::Neg];
+    println!("result = {}", run(&prog));
+    for op in &prog {
+        print!("{} ", op.name());
+    }
+    println!();
+    println!("{}", eval(Token::Num(2.5)) + eval(Token::Plus));
+    let b = true;
+    let s = match b {
+        true => 1,
+        false => 0,
+    };
+    println!("{}", s);
+}
+// expect: result = -42
+// expect: push dup mul push add neg 
+// expect: 2.5
+// expect: 1

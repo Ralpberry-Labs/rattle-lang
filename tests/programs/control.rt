@@ -1,0 +1,90 @@
+// Expressions everywhere: if/match/loop/blocks as values, early return, break.
+fn classify(n: i64) -> str {
+    if n < 0 {
+        return "negative";
+    }
+    match n {
+        0 => "zero",
+        1 | 2 | 3 => "small",
+        4..=99 => "medium",
+        _ => "large",
+    }
+}
+
+fn first_square_over(limit: i64) -> i64 {
+    let mut i = 0;
+    loop {
+        if i * i > limit {
+            return i;
+        }
+        i += 1;
+    }
+}
+
+fn main() {
+    for n in [-5, 0, 2, 50, 1000] {
+        println!("{} is {}", n, classify(n));
+    }
+    println!("{}", first_square_over(50));
+
+    let x = {
+        let a = 3;
+        let b = 4;
+        a * a + b * b
+    };
+    println!("x = {}", x);
+
+    let mut found = -1;
+    for i in 0..100 {
+        if i % 7 == 0 && i > 30 {
+            found = i;
+            break;
+        }
+    }
+    println!("found {}", found);
+
+    let mut odd_sum = 0;
+    for i in 0..=9 {
+        if i % 2 == 0 {
+            continue;
+        }
+        odd_sum += i;
+    }
+    println!("odd sum {}", odd_sum);
+
+    for i in (0..4).rev() {
+        print!("{} ", i);
+    }
+    println!();
+    for i in (1..=3).rev() {
+        print!("{} ", i);
+    }
+    println!();
+    for i in 250u8..=255u8 {
+        print!("{} ", i);
+    }
+    println!();
+
+    let label = if x > 20 { "big" } else if x > 10 { "medium" } else { "small" };
+    println!("{}", label);
+
+    let guard = match x {
+        n if n % 2 == 0 => "even",
+        _ => "odd",
+    };
+    println!("{}", guard);
+}
+// expect: -5 is negative
+// expect: 0 is zero
+// expect: 2 is small
+// expect: 50 is medium
+// expect: 1000 is large
+// expect: 8
+// expect: x = 25
+// expect: found 35
+// expect: odd sum 25
+// expect: 3 2 1 0 
+// expect: 3 2 1 
+// expect: 250 251 252 253 254 255 
+// expect: big
+// expect: odd

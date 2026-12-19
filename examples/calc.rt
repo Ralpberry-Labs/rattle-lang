@@ -1,0 +1,107 @@
+// A tiny calculator: tokenizer + shunting-yard + stack machine.
+// Run it with an expression:  rattle run examples/calc.rt -- "2 * (3 + 4) - 10 / 4"
+enum Tok {
+    Num(f64),
+    Op(u8),
+    LParen,
+    RParen,
+}
+
+fn prec(op: u8) -> i64 {
+    match op {
+        '+' | '-' => 1,
+        '*' | '/' => 2,
+        _ => 0,
+    }
+}
+
+fn tokenize(s: str) -> Vec<Tok> {
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < s.len() {
+        let c = s[i];
+        if c >= '0' && c <= '9' || c == '.' {
+            let mut v = 0.0;
+            let mut scale = 0.0;
+            while i < s.len() && (s[i] >= '0' && s[i] <= '9' || s[i] == '.') {
+                if s[i] == '.' {
+                    scale = 1.0;
+                } else {
+                    let d = (s[i] - '0') as f64;
+                    if scale == 0.0 {
+                        v = v * 10.0 + d;
+                    } else {
+                        scale /= 10.0;
+                        v += d * scale;
+                    }
+                }
+                i += 1;
+            }
+            out.push(Tok::Num(v));
+            continue;
+        }
+        match c {
+            '+' | '-' | '*' | '/' => out.push(Tok::Op(c)),
+            '(' => out.push(Tok::LParen),
+            ')' => out.push(Tok::RParen),
+            ' ' => {}
+            _ => panic!("unexpected character {}", c),
+        }
+        i += 1;
+    }
+    out
+}
+
+fn apply(vals: &mut Vec<f64>, op: u8) {
+    let b = vals.pop();
+    let a = vals.pop();
+    vals.push(match op {
+        '+' => a + b,
+        '-' => a - b,
+        '*' => a * b,
+        _ => a / b,
+    });
+}
+
+fn eval(s: str) -> f64 {
+    let toks = tokenize(s);
+    let mut vals: Vec<f64> = Vec::new();
+    let mut ops: Vec<u8> = Vec::new();   // '(' marks a paren on the op stack
+    for t in &toks {
+        match t {
+            Tok::Num(v) => vals.push(v),
+            Tok::LParen => ops.push('('),
+            Tok::RParen => {
+                while ops.last() != '(' {
+                    let op = ops.pop();
+                    apply(&mut vals, op);
+                }
+                ops.pop();
+            }
+            Tok::Op(o) => {
+                while !ops.is_empty() && prec(ops.last()) >= prec(o) {
+                    let op = ops.pop();
+                    apply(&mut vals, op);
+                }
+                ops.push(o);
+            }
+        }
+    }
+    while !ops.is_empty() {
+        let op = ops.pop();
+        apply(&mut vals, op);
+    }
+    vals.pop()
+}
+
+fn main() {
+    if args_len() > 1 {
+        let e = arg(1);
+        println!("{} = {}", e, eval(e));
+        return;
+    }
+    let exprs = ["1 + 2 * 3", "(1 + 2) * 3", "2 * (3 + 4) - 10 / 4", "1.5 * 4"];
+    for e in exprs {
+        println!("{} = {}", e, eval(e));
+    }
+}

@@ -1,0 +1,27 @@
+// Float printing matches Rust's Display (shortest round-trip, no exponent).
+fn main() {
+    println!("{} {} {}", 1.0, 0.1 + 0.2, 1.5e10);
+    println!("{} {}", 1e-7, -2.5);
+    println!("{:.2} {:.0}", 3.14159, 2.5);
+    let f: f32 = 0.1;
+    println!("{}", f);
+    println!("{}", (2.0f64).sqrt());
+    println!("{}", 10.0 / 4.0);
+    println!("{}", (7.5f64) % 2.0);
+    println!("{} {}", (1.7f64).floor(), (-1.5f64).round());
+    println!("{}", (2.0f64).powi(10));
+    println!("{}", (0.0f64).max(-3.0));
+    let n: f64 = 1;
+    println!("{}", n / 3.0);
+}
+// expect: 1 0.30000000000000004 15000000000
+// expect: 0.0000001 -2.5
+// expect: 3.14 2
+// expect: 0.1
+// expect: 1.4142135623730951
+// expect: 2.5
+// expect: 1.5
+// expect: 1 -2
+// expect: 1024
+// expect: 0
+// expect: 0.3333333333333333

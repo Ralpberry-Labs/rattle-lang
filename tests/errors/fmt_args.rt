@@ -1,0 +1,4 @@
+fn main() {
+    println!("{} {}", 1);
+}
+// error: 2 placeholder(s) but 1 argument(s)

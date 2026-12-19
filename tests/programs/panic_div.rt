@@ -1,0 +1,5 @@
+fn main() {
+    let z = black_box(0);
+    println!("{}", 10 / z);
+}
+// expect-panic: attempt to divide by zero

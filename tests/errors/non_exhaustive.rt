@@ -1,0 +1,10 @@
+enum Dir { N, E, S, W }
+fn f(d: Dir) -> i64 {
+    match d {
+        Dir::N => 0,
+        Dir::E => 1,
+    }
+}
+fn main() {}
+// error: non-exhaustive match
+// error: `Dir::S`

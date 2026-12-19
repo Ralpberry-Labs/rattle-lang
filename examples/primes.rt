@@ -1,0 +1,27 @@
+// Count primes below 10 million with a sieve and time it.
+fn main() {
+    let start = now_ns();
+    let n: i64 = 10_000_000;
+    let mut sieve = vec![true; n];
+    sieve[0] = false;
+    sieve[1] = false;
+    let mut i = 2;
+    while i * i < n {
+        if sieve[i] {
+            let mut j = i * i;
+            while j < n {
+                sieve[j] = false;
+                j += i;
+            }
+        }
+        i += 1;
+    }
+    let mut count = 0;
+    for p in &sieve {
+        if p {
+            count += 1;
+        }
+    }
+    let ms = (now_ns() - start) as f64 / 1e6;
+    println!("{} primes below {} ({:.1} ms)", count, n, ms);
+}

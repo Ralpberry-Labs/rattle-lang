@@ -1,0 +1,5 @@
+fn main() {
+    let grid = vec![vec![1]];
+    let row = grid[0];
+}
+// error: cannot move `Vec<i64>` out of an index

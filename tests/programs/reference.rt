@@ -1,0 +1,48 @@
+// Examples from docs/LANGUAGE.md.
+const LIMIT: i64 = 1_000;
+struct Point { x: f64, y: f64 }
+enum Shape { Circle(f64), Rect(f64, f64), Poly(i64, i64, i64), Dot }
+impl Point {
+    fn origin() -> Point { Point { x: 0.0, y: 0.0 } }
+    fn norm(&self) -> f64 { (self.x * self.x + self.y * self.y).sqrt() }
+    fn shift(&mut self, dx: f64) { self.x += dx; }
+    fn into_x(self) -> f64 { self.x }
+}
+#[inline]
+fn square(x: i64) -> i64 { x * x }
+
+fn describe(s: &Shape) -> f64 {
+    match s {
+        Shape::Circle(r) => r * r,
+        Shape::Rect(w, _) => w,
+        Shape::Poly(..) => -1.0,
+        Dot => 0.0,
+    }
+}
+
+fn main() -> i32 {
+    let mut p = Point::origin();
+    p.shift(3.0);
+    println!("{} {} {}", p.norm(), p.into_x(), square(LIMIT));
+    let v2 = Vec::<f64>::with_capacity(100);
+    println!("{}", v2.len());
+    println!("{} {} {}", describe(&Shape::Rect(2.0, 9.0)), describe(&Shape::Poly(1, 2, 3)), describe(&Shape::Dot));
+    let n = "-1234".parse_i64() + 1;
+    let f = "2.5".parse_f64() * 2.0;
+    println!("{} {} {{braces}}", n, f);
+    let x: f64 = 1;
+    println!("{} {} {}", x, 10u8, 2.5f32);
+    let mut bytes = 0;
+    for b in "héllo" {
+        if b >= 128 { bytes += 1; }
+    }
+    println!("{}", bytes);
+    eprintln!("this goes to stderr");
+    3 - 3
+}
+// expect: 3 3 1000000
+// expect: 0
+// expect: 2 -1 0
+// expect: -1233 5 {braces}
+// expect: 1 10 2.5
+// expect: 2
